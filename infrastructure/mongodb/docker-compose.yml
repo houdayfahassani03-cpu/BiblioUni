@@ -1,0 +1,109 @@
+
+services:
+
+  # ==========================
+  # CONFIG SERVERS
+  # ==========================
+
+  config1:
+    image: mongo:8.0
+    container_name: config1
+    command: mongod --configsvr --replSet configRS --port 27019 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes:
+      - config1_data:/data/configdb
+
+  config2:
+    image: mongo:8.0
+    container_name: config2
+    command: mongod --configsvr --replSet configRS --port 27019 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes:
+      - config2_data:/data/configdb
+
+  config3:
+    image: mongo:8.0
+    container_name: config3
+    command: mongod --configsvr --replSet configRS --port 27019 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes:
+      - config3_data:/data/configdb
+
+  # ==========================
+  # SHARD 1
+  # ==========================
+
+  shard1a:
+    image: mongo:8.0
+    container_name: shard1a
+    command: mongod --shardsvr --replSet shard1RS --port 27018 --bind_ip_all --wiredTigerCacheSizeGB 0.5
+    volumes:
+      - shard1a_data:/data/db
+
+  shard1b:
+    image: mongo:8.0
+    container_name: shard1b
+    command: mongod --shardsvr --replSet shard1RS --port 27018 --bind_ip_all --wiredTigerCacheSizeGB 0.5
+    volumes:
+      - shard1b_data:/data/db
+
+  shard1c:
+    image: mongo:8.0
+    container_name: shard1c
+    command: mongod --shardsvr --replSet shard1RS --port 27018 --bind_ip_all --wiredTigerCacheSizeGB 0.5
+    volumes:
+      - shard1c_data:/data/db
+
+  # ==========================
+  # SHARD 2
+  # ==========================
+
+  shard2a:
+    image: mongo:8.0
+    container_name: shard2a
+    command: mongod --shardsvr --replSet shard2RS --port 27018 --bind_ip_all --wiredTigerCacheSizeGB 0.5
+    volumes:
+      - shard2a_data:/data/db
+
+  shard2b:
+    image: mongo:8.0
+    container_name: shard2b
+    command: mongod --shardsvr --replSet shard2RS --port 27018 --bind_ip_all --wiredTigerCacheSizeGB 0.5
+    volumes:
+      - shard2b_data:/data/db
+
+  shard2c:
+    image: mongo:8.0
+    container_name: shard2c
+    command: mongod --shardsvr --replSet shard2RS --port 27018 --bind_ip_all --wiredTigerCacheSizeGB 0.5
+    volumes:
+      - shard2c_data:/data/db
+
+  # ==========================
+  # ROUTEUR MONGOS
+  # ==========================
+
+  mongos:
+    image: mongo:8.0
+    container_name: mongos
+    command: mongos --configdb configRS/config1:27019,config2:27019,config3:27019 --port 27017 --bind_ip_all
+    ports:
+      - "127.0.0.1:27020:27017"
+    depends_on:
+      - config1
+      - config2
+      - config3
+      - shard1a
+      - shard1b
+      - shard1c
+      - shard2a
+      - shard2b
+      - shard2c
+
+volumes:
+  config1_data:
+  config2_data:
+  config3_data:
+  shard1a_data:
+  shard1b_data:
+  shard1c_data:
+  shard2a_data:
+  shard2b_data:
+  shard2c_data:

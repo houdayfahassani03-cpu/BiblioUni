@@ -1,0 +1,11 @@
+{
+    "watch": ["src"],
+    "ext": "js,mjs,cjs",
+    "ignore": [
+        "node_modules/**",
+        "seed-*.json",
+        "src/seed*.js",
+        "src/test*.js"
+    ],
+    "exec": "node"
+}
